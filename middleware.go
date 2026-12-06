@@ -36,8 +36,8 @@ func getClientIP(r *http.Request) string {
 }
 
 func logHit(r *http.Request, status int) {
-	// Don't log 404s for non-markhale.org hosts to avoid bot scanning noise.
-	if status == http.StatusNotFound && !strings.Contains(r.Referer(), "markhale") {
+	// Avoid logging most 404s to avoid bot scanning noise.
+	if status == http.StatusNotFound && len(r.Referer()) == 0 {
 		return
 	}
 
