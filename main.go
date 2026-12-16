@@ -34,6 +34,9 @@ var cvHTML string
 //go:embed favicon.svg
 var faviconSVG string
 
+//go:embed robots.txt
+var robotsTXT string
+
 var httpReqs = promauto.NewCounterVec(prometheus.CounterOpts{
 	Name: "http_requests_total",
 	Help: "HTTP requests processed, partitioned by protocol and hostname.",
@@ -64,11 +67,13 @@ func main() {
 
 	// Configure website.
 	mux := &http.ServeMux{}
-	mux.HandleFunc("/", indexHandler)
-	mux.HandleFunc("/style.css", styleHandler)
-	mux.HandleFunc("/.well-known/mta-sts.txt", mtaSTSHandler)
-	mux.HandleFunc("/cv", cvHandler)
-	mux.HandleFunc("/favicon.svg", faviconHandler)
+	mux.HandleFunc("GET /", indexHandler)
+	mux.HandleFunc("GET /style.css", styleHandler)
+	mux.HandleFunc("GET /cv", cvHandler)
+	mux.HandleFunc("GET /favicon.svg", faviconHandler)
+	mux.HandleFunc("GET /robots.txt", robotsTXTHandler)
+	mux.HandleFunc("GET /.well-known/mta-sts.txt", mtaSTSHandler)
+	mux.HandleFunc("POST /tls-reports", tlsReportsHandler)
 
 	// Configure middleware.
 	var handler http.Handler = mux

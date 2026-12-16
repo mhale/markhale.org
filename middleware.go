@@ -61,15 +61,6 @@ func filter(h http.Handler) http.Handler {
 			return
 		}
 
-		// Only allow GET and HEAD requests because this is a read-only site.
-		validMethod := r.Method == http.MethodGet || r.Method == http.MethodHead
-		if !validMethod {
-			w.Header().Set("Allow", "GET, HEAD")
-			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-			logHit(r, http.StatusMethodNotAllowed)
-			return
-		}
-
 		// mta-sts subdomain only serves /.well-known/mta-sts.txt.
 		if strings.HasPrefix(r.Host, "mta-sts.") && r.URL.Path != "/.well-known/mta-sts.txt" {
 			http.Error(w, "Page not found", http.StatusNotFound)
